@@ -1,0 +1,41 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+__pycache__/
+*.pyc
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+secrets/
+
+# Local provider state and operational data
+.wrangler/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+backups/
+exports/
+
+# Temporary editor and test files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+tmp/
+playwright-report/
+test-results/
