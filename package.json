@@ -1,0 +1,29 @@
+{
+  "name": "santa-family-package",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A private, adult-managed digital Santa family package.",
+  "engines": {
+    "node": "24.x",
+    "npm": ">=11 <12"
+  },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "dev": "wrangler dev --local --config wrangler.jsonc",
+    "dev:viewer": "wrangler dev --local --config wrangler.viewer.jsonc --port 8788",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "types": "wrangler types worker-configuration.d.ts --config wrangler.jsonc --env-interface AdultApiEnv && wrangler types viewer-configuration.d.ts --config wrangler.viewer.jsonc --env-interface ViewerEnv --include-runtime=false --include-main-module=false",
+    "types:check": "wrangler types worker-configuration.d.ts --config wrangler.jsonc --env-interface AdultApiEnv --check && wrangler types viewer-configuration.d.ts --config wrangler.viewer.jsonc --env-interface ViewerEnv --include-runtime=false --include-main-module=false --check",
+    "typecheck": "tsc --noEmit",
+    "build:check": "wrangler deploy --dry-run --config wrangler.jsonc --outdir dist/worker-api && wrangler deploy --dry-run --config wrangler.viewer.jsonc --outdir dist/viewer-worker"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.0"
+  }
+}

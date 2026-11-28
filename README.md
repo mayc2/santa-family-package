@@ -1,10 +1,10 @@
 # Santa Family Package
 
-A design-stage digital holiday service combining prepaid family personalization, private presentation, and automated recovery for verified delivery failures.
+A digital holiday service in early development, combining prepaid family personalization, private presentation, and automated recovery for verified delivery failures.
 
 The project explores a small seasonal product with bounded production costs, minimal infrastructure, adult-managed access, and explicit safeguards for children's information.
 
-**Status:** requirements and architecture are documented. The application, provider integrations, delivery targets, and production controls remain to be implemented and validated. Research and pricing baseline: **28 November 2026**.
+**Status:** the local foundation includes separate adult/viewer Workers, native tracing, redacted application telemetry, deterministic delivery-timing classification, and automated tests and builds. Requirements, runtime workflow contracts, and the task backlog are documented. Customer features, provider integrations, delivery targets, and production controls remain to be implemented and validated. Research and pricing baseline: **28 November 2026**.
 
 ## Product
 
@@ -32,6 +32,9 @@ The proposed commercial baseline is **$9.99 for up to four children**, with one 
 | [Privacy and security](docs/privacy-and-security.md) | Threat controls, children’s data, essential storage, vendors, retention, and launch evidence |
 | [Economics](docs/economics.md) | Assumptions, cohort contribution, acquisition limits, and seasonal overhead |
 | [Implementation plan](docs/implementation-plan.md) | Dependency-ordered milestones, proposed code organization, and validation gates |
+| [Task backlog](docs/backlog.md) | Ordered implementation tasks, dependencies, acceptance checks, and issue tracking |
+| [Runtime workflows](docs/workflows.md) | Triggers, durable state, idempotency, recovery, and the first synthetic end-to-end slice |
+| [Development and verification](docs/development.md) | Local setup, native Worker tests, telemetry boundaries, CI, and contribution evidence |
 | [Acceptance criteria](docs/acceptance-criteria.md) | Release checks for payments, privacy, production, recovery, and costs |
 | [Decision record](docs/decisions.md) | Fixed requirements, proposed defaults, alternatives, and unresolved decisions |
 | [Sources](docs/sources.md) | Official documentation, pricing references, and regulatory guidance |
@@ -63,7 +66,7 @@ Vendor facts and current pricing are linked in [Sources](docs/sources.md). The s
 
 ## Implementation direction
 
-The [implementation plan](docs/implementation-plan.md) defines the build sequence:
+The [implementation plan](docs/implementation-plan.md) defines the milestones. The [task backlog](docs/backlog.md) turns them into independently reviewable work, and the [runtime workflow contracts](docs/workflows.md) define the behavior those tasks must implement:
 
 1. Validate the provider, authentication, rendering, and regional data constraints with synthetic data.
 2. Establish the order model, payment inbox, paid entitlement, and recoverable checklist.
@@ -73,6 +76,25 @@ The [implementation plan](docs/implementation-plan.md) defines the build sequenc
 6. Run a limited paid pilot after the release gates pass.
 
 No production credentials, customer records, live operating thresholds, or purchased domain names belong in this repository. Examples and tests use synthetic family information. The repository describes a product concept; its public name does not establish a customer-facing brand or domain.
+
+## Development and validation
+
+Use the pinned Node.js version in [.nvmrc](.nvmrc), then run:
+
+```bash
+npm ci --no-audit --no-fund
+npm run types:check
+npm run typecheck
+npm test
+npm run build:check
+python3 scripts/validate_project.py
+```
+
+The [validation workflow](.github/workflows/validate.yml) runs these checks on pull requests, pushes to `main`, and manual dispatch. Tests exercise both entrypoints in the Workers runtime, reject unexpected outbound application requests, and check domain, telemetry, and configuration boundaries. Builds run without deployment. The Python validator checks local documentation links, Office archive/XML integrity, cached spreadsheet errors, and selected operational-file exclusions.
+
+`npm run dev` and `npm run dev:viewer` start the two local entrypoints. Their only implemented route is `GET`/`HEAD /health`; customer features follow the backlog. Native tracing is OpenTelemetry-compatible, with application-owned field restrictions and query-string redaction configured. Full platform capture and export still require a deployed synthetic privacy review. See [Development and verification](docs/development.md) for evidence boundaries.
+
+Every feature adds its failure tests and approved instrumentation alongside its implementation. Staging and production deployment require their own evidence and configuration under the [release milestone](docs/implementation-plan.md#m7--release-and-operation). Passing foundation checks does not establish provider compatibility, legal compliance, or a complete product release.
 
 ## Readiness and limitations
 

@@ -1,14 +1,14 @@
 # Implementation plan
 
-Status: design baseline. The repository contains planning material; the application, integrations, deployment pipeline, and tests described here are not implemented. Proposed commercial settings require approval and validation before becoming a public offer.
+Status: implementation started. The local Workers, telemetry, test harness, repository checks, and dry-build pipeline are implemented. Customer features, provider integrations, live deployment, and the product acceptance scenarios remain unfinished. Proposed commercial settings require approval and validation before becoming a public offer.
 
 The build sequence follows the obligations created by a purchase: preserve access to a paid entitlement, accept an immutable personalization revision, produce a complete private package, and resolve a verified delivery failure correctly. Privacy, authorization, spending controls, and recovery are part of those boundaries from the first implementation.
 
-Related documents: [product](product.md), [architecture](architecture.md), [data and API](data-and-api.md), [privacy and security](privacy-and-security.md), [operations](operations.md), [economics](economics.md), [acceptance criteria](acceptance-criteria.md), and [decision register](decisions.md).
+Related documents: [product](product.md), [architecture](architecture.md), [data and API](data-and-api.md), [privacy and security](privacy-and-security.md), [operations](operations.md), [economics](economics.md), [acceptance criteria](acceptance-criteria.md), [decision register](decisions.md), [task backlog](backlog.md), and [runtime workflows](workflows.md).
 
 ## Milestones and dependencies
 
-All milestones are **not started**. A later milestone cannot substitute for an unresolved prerequisite.
+M1 has started with the local runtime, instrumentation, testing, and CI foundation. No milestone is complete; the full synthetic order flow and provider spikes remain outstanding. Task-level status and dependencies are maintained in the [backlog](backlog.md). A later milestone cannot substitute for an unresolved prerequisite.
 
 | Milestone | Dependency | Deliverable | Exit evidence |
 | --- | --- | --- | --- |
@@ -40,6 +40,8 @@ The authority gate precedes collection of child details. A purchaser may pay wit
 
 Each spike uses synthetic family details and produces a recorded pass/fail outcome. Live child data is excluded from development, previews, benchmarks, and public evidence.
 
+Instrumentation and failure testing precede customer features. The implemented [development foundation](development.md) supplies native Worker tests, a captured application-telemetry sink, deterministic timing tests, redaction sentinels, and automated dry builds. Each subsequent task extends those tests and instruments its own boundaries. Daily reports and operator dashboards build on this foundation in M6; they are not the point at which observability first appears.
+
 | Spike | Required proof | Fallback decision if unsuccessful |
 | --- | --- | --- |
 | Workers and AWS requests | Request signing, selected-region connectivity, response limits, timeouts, and least-privilege credentials work in the actual Worker runtime | Replace the adapter or isolate the incompatible task behind an approved runtime; reassess cost and data flows |
@@ -54,7 +56,7 @@ Measured time and cost include the maximum family size, one correction round, sc
 
 ## Proposed code organization
 
-The initial codebase uses one TypeScript repository with two deployment entry points. Directories below describe a future layout; they are not present implementation components.
+The codebase uses one TypeScript repository with two deployment entry points. The following table is the target layout. The adult/viewer handlers, observability helper, timing classifier, and initial tests exist; other components remain planned.
 
 | Path | Responsibility |
 | --- | --- |
