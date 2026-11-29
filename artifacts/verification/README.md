@@ -1,8 +1,14 @@
-# Local verification evidence
+# Verification evidence
 
 [local-http-flow.json](local-http-flow.json) records 76 passing HTTP assertions against two actual local Workers with current disposable D1, R2, and native Workflow bindings. The run used invented family details, a synthetic payment, deterministic text, and the explicitly synthetic MP3 fixture. The report contains assertion names and results, without email addresses, order identifiers, cookies, or sharing tokens.
 
 The checks covered static HTML, JavaScript and CSS delivery; response security policy; synthetic checkout and its scoped return; the adult authority step; helper permissions and revocation; CSRF and Origin rejection; draft version conflicts; idempotent submission; complete package publication; private PDF and MP3 access; MP3 range requests; separate viewer redemption; and immediate revocation of an existing viewer session.
+
+## Hosted validation
+
+[Implementation commit b40234d](https://github.com/mayc2/santa-family-package/commit/b40234dc14d79858c8764c06ee44c70715fcc669) passed the [hosted validation run](https://github.com/mayc2/santa-family-package/actions/runs/46204408093) on 29 November 2026. The committed HTTP orchestrator ran successfully without the earlier environment-only workaround and completed all 76 assertions. The same job passed 337 application tests, 25 Python workflow/release tests, generated-type and TypeScript checks, repository validation, and both Worker dry builds.
+
+This is synthetic HTTP/runtime evidence. It does not establish graphical browser, screen-reader, real provider, production configuration, or release acceptance.
 
 ## Repeat the HTTP checks
 
@@ -24,9 +30,9 @@ The checker accepts only these exact local origins, refuses redirects, and verif
 
 ## Verification limits
 
-Browser rendering, responsive behavior, keyboard and screen-reader behavior, and the browser network inventory remain unverified. The available local Chromium launcher had no browser executable; the official browser acquisition endpoint was unavailable, and the remote browser could not connect to this local preview. No browser screenshots or browser-test success are recorded.
+Browser rendering, responsive behavior, keyboard and screen-reader behavior, actual audio transcripts, and the browser network inventory remain unverified. No graphical browser pass or screenshot review is recorded. The pending desktop/mobile checks must use synthetic fixtures and sanitized evidence, and manual accessibility and real voice quality remain separate requirements.
 
-The successful HTTP run needed a temporary environment-only workaround for Wrangler's blocked network-interface enumeration. That workaround only supplied loopback metadata and is not included in the repository or the reusable runner. The normal runner therefore remains to be exercised in a supported local environment. The reusable checker has additional no-network guard tests in [test_local_smoke.py](../../tests/release/test_local_smoke.py).
+The earlier local HTTP run needed a temporary environment-only workaround for Wrangler's blocked network-interface enumeration. That workaround is not in the repository. The published hosted validation subsequently exercised the normal committed runner successfully. The reusable checker also has no-network guard tests in [test_local_smoke.py](../../tests/release/test_local_smoke.py).
 
 PDF output was separately rendered with Poppler and visually inspected for an ordinary synthetic name and the maximum supported name length. That inspection covered the letter and certificate templates, not the browser interface or real generated voice quality.
 
