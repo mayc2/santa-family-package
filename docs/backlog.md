@@ -1,50 +1,52 @@
 # Implementation backlog
 
-Status: **implementation started**. This backlog defines 20 dependency-linked tasks. Repository validation and the initial local runtime, telemetry, tests, and dry builds are implemented; the full synthetic product workflow and customer features remain outstanding. Linked GitHub issues track current execution and verification status.
+Status: **local product implementation; release evidence outstanding**. Implementation source now covers purchase, identity, checklist, production, presentation, financial reconciliation, deletion, and reporting with synthetic tests. The 20 dependency-linked tasks also include business decisions, deployed verification and a paid pilot that remain outstanding. The [implementation status and A01–A35 evidence map](implementation-status.md) records exact source/test coverage, partial requirements, and unexecuted staging/provider/browser/legal evidence. The latest published foundation CI does not certify the newer local candidate. Linked issues stay open until their actual done criteria and evidence are satisfied.
 
-The first release contains one prepaid family package. No task introduces child mailboxes/accounts, physical mail, video, new pricing tiers, advertising trackers, or an always-on infrastructure stack. Existing [accepted requirements](decisions.md) remain binding; proposed price, family size, deadlines, and retention values require the recorded decisions and evidence.
+The [workflow contracts](workflows.md), [implementation evidence](implementation-status.md), and [deployment guide](deployment.md) accompany this backlog. The first release contains one prepaid family package. No task introduces child mailboxes/accounts, physical mail, video, new pricing tiers, advertising trackers, or an always-on infrastructure stack. Existing [accepted requirements](decisions.md) remain binding; proposed price, family size, deadlines, and retention values require the recorded decisions and evidence.
 
 ## How to use the backlog
 
-Stable IDs remain valid if GitHub issue numbers change. Dependencies name implementation prerequisites, while the execution boundary identifies external decisions or setup still required. **T03 is a required foundation before customer features: executable workflows, the synthetic test harness, and tested OpenTelemetry propagation/redaction must exist first.** Each feature adds focused boundary tests and safe telemetry alongside its implementation; neither is deferred to a final hardening task. T04 is a local compatibility task, not an account-approval gate. T05 can start directly after T03, and T11 uses fixture adapters after local compatibility evidence. Real provider certification, approved data settings, quality, quotas, and measured delivery cost/time are mandatory at T19 before release. P0 protects the critical path, financial/access invariants, or release gates. P1 is required supporting first-release work that can follow those foundations; it is not permission to omit the task at launch.
+Stable IDs remain valid if GitHub issue numbers change. Dependencies name implementation prerequisites, while the execution boundary identifies external decisions or setup still required. **T03 is a required foundation before customer features: executable workflows, the synthetic test harness, and tested application telemetry redaction and approved trace propagation must exist first.** Captured local spans and log sinks do not certify every native platform field or a deployed export destination. Each feature adds focused boundary tests and safe telemetry alongside its implementation; neither is deferred to a final hardening task. T04 is a local compatibility task, not an account-approval gate. T05 can start directly after T03, and T11 uses fixture adapters after local compatibility evidence. Real provider certification, approved data settings, quality, quotas, and measured delivery cost/time are mandatory at T19 before release. P0 protects the critical path, financial/access invariants, or release gates. P1 is required supporting first-release work that can follow those foundations; it is not permission to omit the task at launch.
 
 All implementation can begin with synthetic records, controlled clocks, and fixture providers. A simulated legal/authority or provider configuration must remain explicitly disabled for real data. Passing local tests does not authorize a production deployment, paid API benchmark, new account, domain purchase, live sales, or advertising spend.
 
-Tasks move from planned to ready when their dependencies and relevant execution prerequisites are satisfied. Implementation completion requires the task's done criteria and appropriate evidence. Live release separately requires all mandatory acceptance scenarios and gates; closing an issue alone does not open sales.
+Task status distinguishes local implementation from required external evidence; the detailed done checkboxes remain the full task acceptance list, not a line-by-line source inventory. Tasks move from planned to ready when their dependencies and relevant execution prerequisites are satisfied. Implementation completion requires the task's done criteria and appropriate evidence. Live release separately requires all mandatory acceptance scenarios and gates; closing an issue alone does not open sales.
 
-## Parallel starting work
+A local implementation issue may close after its exact candidate passes CI and its listed boundaries have recorded evidence. That closure must retain links to the outstanding T17–T19 deployed acceptance work. A task whose own criteria require an actual decision, browser exercise, configured provider, operating destination, deployment, restore or pilot remains open until that evidence exists. Neither a source file nor a synthetic approval flag satisfies those criteria.
 
-- **Current work:** Verify the implemented T01 CI run; start T02 offer/privacy/operating decisions and T03 local foundation as their prerequisites permit.
-- **After the instrumented, tested foundation:** T04 local compatibility and T05 durable state can proceed in parallel after T03; T06 combines that evidence into scoped identity. No customer feature bypasses T03.
-- **Build in parallel after payment:** T08 checklist/handoff, T09 capacity controls, and T10 private presentation lead into T11 complete fulfillment.
-- **Operational completion:** Corrections, transactional messages, refunds, deletion, and reports precede staging/recovery evidence and the capped pilot. T16 builds operating views and alerts on T03 telemetry; it does not postpone instrumentation.
+## Remaining parallel work
+
+- **Candidate verification:** Record the new implementation commit, run the complete CI suite and dry builds, and close only tasks whose actual local completion criteria are met.
+- **Business/privacy/provider decisions:** Complete T02 records and approved provider/account configuration while retaining synthetic-only development. No legal or account approval is inferred from a configured fixture.
+- **Operating gaps:** Exercise the implemented operator identity/action boundary, shared objective-defect verifier, cost journal and alert delivery in the approved environment. Supply actual issuer/MFA evidence, reviewed operating settings and reconciled expense data identified in the status map.
+- **Staging and release evidence:** Execute T17–T19 browser/privacy, provider quality/cost, peak-load, monitor, incident and restore checks before T20. A local HTTP smoke does not replace graphical browser/accessibility evidence.
 
 Business and legal work in T02 can continue alongside synthetic development. It blocks affected live behavior and the release gate; it does not unnecessarily block coding with artificial fixtures. Actual provider calls require approved accounts, effective data settings where applicable, and a bounded test budget.
 
 ## Task index
 
-| ID | Task | Priority | Dependencies | Initial execution boundary |
+| ID | Task | Priority | Dependencies | Current implementation state |
 | --- | --- | --- | --- | --- |
-| [T01 / #1](https://github.com/mayc2/santa-family-package/issues/1) | Add repository validation | P0 | None | Local implementation is available; a successful GitHub run is required before closure. |
-| [T02 / #2](https://github.com/mayc2/santa-family-package/issues/2) | Resolve the offer, market, privacy, and operating decisions | P0 | None | Decision work can start now; completion requires business, legal, and provider records. |
-| [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Establish workflows, tests, and OpenTelemetry before customer features | P0 | [T01 / #1](https://github.com/mayc2/santa-family-package/issues/1) | Local workflow/test/telemetry foundation with synthetic fixtures and captured native-span/log-sink tests; no paid calls, external telemetry destination, or live customer data. |
-| [T04 / #4](https://github.com/mayc2/santa-family-package/issues/4) | Prove local runtime, auth, rendering, and provider-adapter compatibility | P0 | [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Local runtime and fixture adapters only; actual provider certification and measured account quotas remain T19 prerequisites. |
-| [T05 / #5](https://github.com/mayc2/santa-family-package/issues/5) | Implement the durable order, revision, and action ledger | P0 | [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Synthetic implementation after T03; local database atomicity evidence is part of this task and does not wait for real provider accounts. |
-| [T06 / #6](https://github.com/mayc2/santa-family-package/issues/6) | Implement adult OTP and purchaser, helper, viewer, and operator scopes | P0 | T04, T05 | Synthetic identity flows now; approved mail delivery and operator identity are needed for deployment. |
-| [T07 / #7](https://github.com/mayc2/santa-family-package/issues/7) | Build Checkout, payment reconciliation, and resumable paid access | P0 | T05, T06 | Stripe test-mode and synthetic buyer records; live sales stay closed. |
-| [T08 / #8](https://github.com/mayc2/santa-family-package/issues/8) | Build the helper checklist, adult handoff, and atomic submission | P0 | T06, T07 | Synthetic workflow can proceed; real child fields stay gated by T02 and verified provider approval. |
-| [T09 / #9](https://github.com/mayc2/santa-family-package/issues/9) | Enforce admission, shared concurrency, and spending controls | P0 | T05, T06, T07 | Synthetic capacity/race tests now; real thresholds depend on T02, T04, and T19. |
-| [T10 / #10](https://github.com/mayc2/santa-family-package/issues/10) | Build private package storage, adult review, and the Santa viewer | P0 | T05, T06 | Synthetic prebuilt artifacts can exercise all access paths before generation exists. |
-| [T11 / #11](https://github.com/mayc2/santa-family-package/issues/11) | Implement durable package generation and verified publication | P0 | T04, T08, T09, T10 | Synthetic end-to-end implementation uses fixture adapters and T04 local compatibility evidence; real provider runs require approved accounts and test budget, with certification reserved for T19. |
-| [T12 / #12](https://github.com/mayc2/santa-family-package/issues/12) | Add customer corrections and objective defect repair | P1 | [T11 / #11](https://github.com/mayc2/santa-family-package/issues/11) | Synthetic revision and deadline scenarios. |
-| [T13 / #13](https://github.com/mayc2/santa-family-package/issues/13) | Add transactional notifications and bounded setup reminders | P1 | T07, T08, T11 | Fixture transport now; verified sender domain and provider tracking configuration needed before sending. |
-| [T14 / #14](https://github.com/mayc2/santa-family-package/issues/14) | Implement the shared delivery verifier and refund reconciliation | P0 | T07, T09, T11, T12 | Test-mode financial fixtures; live refunds require approved merchant setup and funded liquidity. |
-| [T15 / #15](https://github.com/mayc2/santa-family-package/issues/15) | Implement retention, deletion, and authenticated rights handling | P0 | T06, T08, T10, T12 | Synthetic deletion/rights exercises now; actual legal periods and authority method depend on T02. |
-| [T16 / #16](https://github.com/mayc2/santa-family-package/issues/16) | Add operating reports, alerts, and exception views | P1 | T07, T09, T11, T13, T14 | Synthetic telemetry and report reconciliation; production destinations require restricted configuration. |
-| [T17 / #17](https://github.com/mayc2/santa-family-package/issues/17) | Create isolated staging deployment and protected release workflows | P0 | T01, T03, T14, T15, T16 | Workflow code can be prepared locally; staging execution needs approved accounts, secrets, and test budget. |
-| [T18 / #18](https://github.com/mayc2/santa-family-package/issues/18) | Prove restore safety and rehearse incidents | P0 | T14, T15, T16, T17 | Staging exercises with synthetic records; actual backup/restore capability and operator route required. |
-| [T19 / #19](https://github.com/mayc2/santa-family-package/issues/19) | Complete release evidence and validate the delivery promise | P0 | T02, T04, T12, T13, T14, T15, T16, T18 | Blocked for release completion until all prerequisites and actual configuration evidence are available. |
-| [T20 / #20](https://github.com/mayc2/santa-family-package/issues/20) | Open and evaluate a capped paid pilot | P1 | [T19 / #19](https://github.com/mayc2/santa-family-package/issues/19) | Live business action; blocked until release gates pass and production/ad-spend authorization is recorded. |
+| [T01 / #1](https://github.com/mayc2/santa-family-package/issues/1) | Add repository validation | P0 | None | Closed for foundation; new candidate CI pending. |
+| [T02 / #2](https://github.com/mayc2/santa-family-package/issues/2) | Resolve the offer, market, privacy, and operating decisions | P0 | None | Open; business/legal/provider records outstanding. |
+| [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Establish workflows, tests, and OpenTelemetry before customer features | P0 | [T01 / #1](https://github.com/mayc2/santa-family-package/issues/1) | Local foundation and tests implemented; candidate CI pending. |
+| [T04 / #4](https://github.com/mayc2/santa-family-package/issues/4) | Prove local runtime, auth, rendering, and provider-adapter compatibility | P0 | [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Local runtime/adapters tested; complete maximum-fixture evidence pending. |
+| [T05 / #5](https://github.com/mayc2/santa-family-package/issues/5) | Implement the durable order, revision, and action ledger | P0 | [T03 / #3](https://github.com/mayc2/santa-family-package/issues/3) | Local ledger and concurrency evidence implemented. |
+| [T06 / #6](https://github.com/mayc2/santa-family-package/issues/6) | Implement adult OTP and purchaser, helper, viewer, and operator scopes | P0 | T04, T05 | Customer scopes and configured JWT verifier implemented; actual MFA deployment pending. |
+| [T07 / #7](https://github.com/mayc2/santa-family-package/issues/7) | Build Checkout, payment reconciliation, and resumable paid access | P0 | T05, T06 | Configured payment/access code and fixtures implemented; real Stripe exercise pending. |
+| [T08 / #8](https://github.com/mayc2/santa-family-package/issues/8) | Build the helper checklist, adult handoff, and atomic submission | P0 | T06, T07 | Checklist/handoff/authority/submit implemented; legal/browser evidence pending. |
+| [T09 / #9](https://github.com/mayc2/santa-family-package/issues/9) | Enforce admission, shared concurrency, and spending controls | P0 | T05, T06, T07 | Core capacity/budgets and audited operator controls implemented; real thresholds/evidence pending. |
+| [T10 / #10](https://github.com/mayc2/santa-family-package/issues/10) | Build private package storage, adult review, and the Santa viewer | P0 | T05, T06 | Private adult/viewer access implemented; browser evidence pending. |
+| [T11 / #11](https://github.com/mayc2/santa-family-package/issues/11) | Implement durable package generation and verified publication | P0 | T04, T08, T09, T10 | Native local Workflow and complete artifacts implemented; provider certification pending. |
+| [T12 / #12](https://github.com/mayc2/santa-family-package/issues/12) | Add customer corrections and objective defect repair | P1 | [T11 / #11](https://github.com/mayc2/santa-family-package/issues/11) | Corrections and objective-defect code implemented; final candidate verification pending. |
+| [T13 / #13](https://github.com/mayc2/santa-family-package/issues/13) | Add transactional notifications and bounded setup reminders | P1 | T07, T08, T11 | Outbox/reminders/delivery-event handling implemented; real sender evidence pending. |
+| [T14 / #14](https://github.com/mayc2/santa-family-package/issues/14) | Implement the shared delivery verifier and refund reconciliation | P0 | T07, T09, T11, T12 | Ledger verifier/refund reconciliation implemented; full release evidence pending. |
+| [T15 / #15](https://github.com/mayc2/santa-family-package/issues/15) | Implement retention, deletion, and authenticated rights handling | P0 | T06, T08, T10, T12 | Core deletion/rights routes implemented; statutory/provider process partial. |
+| [T16 / #16](https://github.com/mayc2/santa-family-package/issues/16) | Add operating reports, alerts, and exception views | P1 | T07, T09, T11, T13, T14 | Reports, evidenced cost journal, and exceptions implemented; actual data/destinations pending. |
+| [T17 / #17](https://github.com/mayc2/santa-family-package/issues/17) | Create isolated staging deployment and protected release workflows | P0 | T01, T03, T14, T15, T16 | Paused-cutover/evidence/monitor scaffolds implemented; staging/protections/activation not executed. |
+| [T18 / #18](https://github.com/mayc2/santa-family-package/issues/18) | Prove restore safety and rehearse incidents | P0 | T14, T15, T16, T17 | Recovery core tests; deployed restore/incident evidence pending. |
+| [T19 / #19](https://github.com/mayc2/santa-family-package/issues/19) | Complete release evidence and validate the delivery promise | P0 | T02, T04, T12, T13, T14, T15, T16, T18 | Blocked for release until all actual evidence passes. |
+| [T20 / #20](https://github.com/mayc2/santa-family-package/issues/20) | Open and evaluate a capped paid pilot | P1 | [T19 / #19](https://github.com/mayc2/santa-family-package/issues/19) | Not started; no live sales or advertising spend. |
 
 ## Task details
 
@@ -52,7 +54,7 @@ Business and legal work in T02 can continue alongside synthetic development. It 
 
 **Tracking:** [#1](https://github.com/mayc2/santa-family-package/issues/1)
 
-**Status:** Implemented; verification is tracked in the linked issue. **Priority:** P0. **Dependencies:** None.
+**Status:** Closed for the published foundation; the new candidate requires its own validation. **Priority:** P0. **Dependencies:** None.
 
 **Execution boundary:** Local implementation is available; a successful GitHub run is required before closure.
 
@@ -60,10 +62,10 @@ Add a reproducible local repository validator and a minimal-permission GitHub Ac
 
 **Done when:**
 
-- [ ] Local Markdown file links and anchors resolve against the repository contents.
-- [ ] Office ZIP contents and XML are readable, required package parts exist, and workbook cached error cells are detected.
-- [ ] Selected operational paths are excluded from public project content; the checks describe their actual coverage without claiming complete secret scanning.
-- [ ] A real minimal-permission GitHub Actions run invokes the documented validation command successfully; product acceptance and workflow-YAML validation are not claimed by the local document checks.
+- [x] Local Markdown file links and anchors resolve against the repository contents.
+- [x] Office ZIP contents and XML are readable, required package parts exist, and workbook cached error cells are detected.
+- [x] Selected operational paths are excluded from public project content; the checks describe their actual coverage without claiming complete secret scanning.
+- [x] A real minimal-permission GitHub Actions run invokes the documented validation command successfully; product acceptance and workflow-YAML validation are not claimed by the local document checks.
 
 **Acceptance coverage:** None directly; this task supports later acceptance evidence.
 
@@ -73,7 +75,7 @@ Add a reproducible local repository validator and a minimal-permission GitHub Ac
 
 **Tracking:** [#2](https://github.com/mayc2/santa-family-package/issues/2)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** None.
+**Status:** Open; actual business, privacy, provider, and operating decisions are outstanding. **Priority:** P0. **Dependencies:** None.
 
 **Execution boundary:** Decision work can start now; completion requires business, legal, and provider records.
 
@@ -94,7 +96,7 @@ Resolve G01, G02, and the commercial/contractual parts of G03 and G07. Record th
 
 **Tracking:** [#3](https://github.com/mayc2/santa-family-package/issues/3)
 
-**Status:** In progress. **Priority:** P0. **Dependencies:** T01.
+**Status:** Local foundation implemented and tested; candidate CI and deployed telemetry inventory remain pending. **Priority:** P0. **Dependencies:** T01.
 
 **Execution boundary:** Local workflow/test/telemetry foundation with synthetic fixtures and captured native-span/log-sink tests; no paid calls, external telemetry destination, or live customer data.
 
@@ -115,7 +117,7 @@ Establish the executable development foundation before customer features: local 
 
 **Tracking:** [#4](https://github.com/mayc2/santa-family-package/issues/4)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T03.
+**Status:** Local runtime and adapter checks are implemented; complete maximum-fixture memory/audio evidence remains pending. Actual provider certification is separately required at T19. **Priority:** P0. **Dependencies:** T03.
 
 **Execution boundary:** Local runtime and fixture adapters only; actual provider certification and measured account quotas remain T19 prerequisites.
 
@@ -137,7 +139,7 @@ Run finite local synthetic spikes for the selected Worker runtime, D1 atomicity,
 
 **Tracking:** [#5](https://github.com/mayc2/santa-family-package/issues/5)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T03.
+**Status:** Local ledger implemented and tested; exact-candidate CI and recorded done-criteria review remain pending. Deployed migration/recovery evidence remains under T17–T19 after implementation closure. **Priority:** P0. **Dependencies:** T03.
 
 **Execution boundary:** Synthetic implementation after T03; local database atomicity evidence is part of this task and does not wait for real provider accounts.
 
@@ -159,7 +161,7 @@ Add migrations and domain transitions for independent payment, personalization, 
 
 **Tracking:** [#6](https://github.com/mayc2/santa-family-package/issues/6)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T04, T05.
+**Status:** Customer identity/scopes and the configured JWT/MFA assertion adapter are implemented; actual issuer/MFA deployment and verification remain open. **Priority:** P0. **Dependencies:** T04, T05.
 
 **Execution boundary:** Synthetic identity flows now; approved mail delivery and operator identity are needed for deployment.
 
@@ -181,9 +183,9 @@ Implement mailbox verification, scoped sessions and capabilities, order-level au
 
 **Tracking:** [#7](https://github.com/mayc2/santa-family-package/issues/7)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T05, T06.
+**Status:** Configured Stripe and paid-access code implemented with synthetic HTTP fixtures; actual test-account evidence remains pending. **Priority:** P0. **Dependencies:** T05, T06.
 
-**Execution boundary:** Stripe test-mode and synthetic buyer records; live sales stay closed.
+**Execution boundary:** Actual adapter code is exercised with injected synthetic HTTP fixtures. Approved Stripe test-account execution and live merchant activation remain separate gates.
 
 Create hosted Checkout from a server-owned offer, reserve admission before session creation, verify webhooks into the durable inbox, reconcile authoritative payment state, and grant access only to the newly purchased order on browser return.
 
@@ -203,7 +205,7 @@ Create hosted Checkout from a server-owned offer, reserve admission before sessi
 
 **Tracking:** [#8](https://github.com/mayc2/santa-family-package/issues/8)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T06, T07.
+**Status:** Checklist, helper handoff, authority evidence, and atomic submit implemented; legal method and browser evidence remain pending. **Priority:** P0. **Dependencies:** T06, T07.
 
 **Execution boundary:** Synthetic workflow can proceed; real child fields stay gated by T02 and verified provider approval.
 
@@ -225,7 +227,7 @@ Create the mobile-friendly post-payment checklist, legally required authority ga
 
 **Tracking:** [#9](https://github.com/mayc2/santa-family-package/issues/9)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T05, T06, T07.
+**Status:** Core admission, concurrency, budgets, and audited operator sales controls are implemented; actual configured MFA, measured thresholds, and release evidence remain open. **Priority:** P0. **Dependencies:** T05, T06, T07.
 
 **Execution boundary:** Synthetic capacity/race tests now; real thresholds depend on T02, T04, and T19.
 
@@ -247,7 +249,7 @@ Implement global obligation accounting, durable shared provider leases, per-orde
 
 **Tracking:** [#10](https://github.com/mayc2/santa-family-package/issues/10)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T05, T06.
+**Status:** Private adult/viewer asset paths implemented; browser, cache, mobile, and accessibility evidence remain pending. **Priority:** P0. **Dependencies:** T05, T06.
 
 **Execution boundary:** Synthetic prebuilt artifacts can exercise all access paths before generation exists.
 
@@ -269,7 +271,7 @@ Implement private versioned R2 artifacts, manifest contracts, adult review/downl
 
 **Tracking:** [#11](https://github.com/mayc2/santa-family-package/issues/11)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T04, T08, T09, T10.
+**Status:** Durable local fulfillment implemented; actual provider quality, cost, timing, and staging evidence remain pending. **Priority:** P0. **Dependencies:** T04, T08, T09, T10.
 
 **Execution boundary:** Synthetic end-to-end implementation uses fixture adapters and T04 local compatibility evidence; real provider runs require approved accounts and test budget, with certification reserved for T19.
 
@@ -292,7 +294,7 @@ Connect deterministic order/revision Workflows to bounded text, rendering, speec
 
 **Tracking:** [#12](https://github.com/mayc2/santa-family-package/issues/12)
 
-**Status:** Planned. **Priority:** P1. **Dependencies:** T11.
+**Status:** Corrections and objective-defect verification/repair are implemented; final candidate verification and release evidence remain pending. **Priority:** P1. **Dependencies:** T11.
 
 **Execution boundary:** Synthetic revision and deadline scenarios.
 
@@ -314,7 +316,7 @@ Implement the proposed included correction allowance and a distinct objective-de
 
 **Tracking:** [#13](https://github.com/mayc2/santa-family-package/issues/13)
 
-**Status:** Planned. **Priority:** P1. **Dependencies:** T07, T08, T11.
+**Status:** Notification/reminder and signed delivery-event paths implemented; actual sender, tracking, and recovery evidence remain pending. **Priority:** P1. **Dependencies:** T07, T08, T11.
 
 **Execution boundary:** Fixture transport now; verified sender domain and provider tracking configuration needed before sending.
 
@@ -336,7 +338,7 @@ Deliver neutral adult payment/access, readiness, incomplete-checklist, and acces
 
 **Tracking:** [#14](https://github.com/mayc2/santa-family-package/issues/14)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T07, T09, T11, T12.
+**Status:** Deadline/refund reconciliation implemented; full service-policy, actual provider money, and release evidence remain pending. **Priority:** P0. **Dependencies:** T07, T09, T11, T12.
 
 **Execution boundary:** Test-mode financial fixtures; live refunds require approved merchant setup and funded liquidity.
 
@@ -358,7 +360,7 @@ Connect independent deadline scans and authenticated delivery-help requests to o
 
 **Tracking:** [#15](https://github.com/mayc2/santa-family-package/issues/15)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T06, T08, T10, T12.
+**Status:** Core retention and customer content erasure implemented; full statutory/provider rights process and deployed retention evidence remain open. **Priority:** P0. **Dependencies:** T06, T08, T10, T12.
 
 **Execution boundary:** Synthetic deletion/rights exercises now; actual legal periods and authority method depend on T02.
 
@@ -380,7 +382,7 @@ Implement versioned retention jobs, minimal financial/entitlement preservation, 
 
 **Tracking:** [#16](https://github.com/mayc2/santa-family-package/issues/16)
 
-**Status:** Planned. **Priority:** P1. **Dependencies:** T07, T09, T11, T13, T14.
+**Status:** Durable reports, evidenced cost journal, and exception records are implemented; actual reconciled expense data, configured destinations, and deployed operation remain open. **Priority:** P1. **Dependencies:** T07, T09, T11, T13, T14.
 
 **Execution boundary:** Synthetic telemetry and report reconciliation; production destinations require restricted configuration.
 
@@ -402,11 +404,11 @@ Build on the tested T03 OpenTelemetry, redaction, and workflow instrumentation t
 
 **Tracking:** [#17](https://github.com/mayc2/santa-family-package/issues/17)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T01, T03, T14, T15, T16.
+**Status:** Release-evidence validation, paused-cutover deployment and opt-in independent-monitor scaffolds are implemented; isolated staging, protections, configured monitoring and deployment execution remain pending. **Priority:** P0. **Dependencies:** T01, T03, T14, T15, T16.
 
 **Execution boundary:** Workflow code can be prepared locally; staging execution needs approved accounts, secrets, and test budget.
 
-Extend CI only once application commands exist. Add staging deployment, scoped configuration/secrets, forward-compatible migrations, release checks, independent availability monitoring, and controlled rollback procedures.
+Extend CI only once application commands exist. Add staging deployment, scoped configuration/secrets, forward-compatible migrations, release checks, independent availability monitoring, and controlled rollback procedures. The implemented deployment requires `LIVE_SALES_ENABLED=false`, a pre-migration production admission check, and post-deployment origin/checkout/viewer-binding verification. Live feature-flag activation and audited D1 admission resumption remain separate reviewed actions after acceptance.
 
 **Done when:**
 
@@ -424,7 +426,7 @@ Extend CI only once application commands exist. Add staging deployment, scoped c
 
 **Tracking:** [#18](https://github.com/mayc2/santa-family-package/issues/18)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T14, T15, T16, T17.
+**Status:** Recovery core tested with injected external evidence; actual external completeness, restore, and incident rehearsal remain pending. **Priority:** P0. **Dependencies:** T14, T15, T16, T17.
 
 **Execution boundary:** Staging exercises with synthetic records; actual backup/restore capability and operator route required.
 
@@ -446,7 +448,7 @@ Implement and rehearse recovery from a database snapshot older than a completed 
 
 **Tracking:** [#19](https://github.com/mayc2/santa-family-package/issues/19)
 
-**Status:** Planned. **Priority:** P0. **Dependencies:** T02, T04, T12, T13, T14, T15, T16, T18.
+**Status:** Open; full release evidence is blocked on the actual configuration, decisions, and required exercises. **Priority:** P0. **Dependencies:** T02, T04, T12, T13, T14, T15, T16, T18.
 
 **Execution boundary:** Blocked for release completion until all prerequisites and actual configuration evidence are available.
 
@@ -467,7 +469,7 @@ Certify the actual runtime/provider accounts and run the release-candidate evide
 
 **Tracking:** [#20](https://github.com/mayc2/santa-family-package/issues/20)
 
-**Status:** Planned. **Priority:** P1. **Dependencies:** T19.
+**Status:** Not started; paid pilot remains blocked by T19 and its approved cohort/exposure budget. **Priority:** P1. **Dependencies:** T19.
 
 **Execution boundary:** Live business action; blocked until release gates pass and production/ad-spend authorization is recorded.
 

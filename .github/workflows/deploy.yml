@@ -1,0 +1,68 @@
+name: Deploy reviewed release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Approved deployment environment
+        type: choice
+        options: [staging, production]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/validate.yml
+  deploy:
+    name: Validate evidence and deploy
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ${{ inputs.target }}
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check out the reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies and build static assets
+        run: npm ci --no-audit --no-fund && npm run build:ui
+      - name: Prepare and validate private configuration
+        env:
+          SANTA_RELEASE_EVIDENCE: ${{ secrets.SANTA_RELEASE_EVIDENCE }}
+          SANTA_ADULT_CONFIG: ${{ secrets.SANTA_ADULT_CONFIG }}
+          SANTA_VIEWER_CONFIG: ${{ secrets.SANTA_VIEWER_CONFIG }}
+          SANTA_TARGET: ${{ inputs.target }}
+          SANTA_COMMIT: ${{ github.sha }}
+        run: python3 scripts/prepare_deploy.py
+      - name: Verify deploy bundles before changing remote state
+        run: |
+          npx wrangler deploy --dry-run --config .santa-adult.private.json
+          npx wrangler deploy --dry-run --config .santa-viewer.private.json
+      - name: Apply reviewed schema and deploy both entrypoints
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 scripts/check_deployment_pause.py
+          npx wrangler d1 migrations apply ORDER_DB --remote --config .santa-adult.private.json
+          npx wrangler deploy --config .santa-adult.private.json
+          npx wrangler deploy --config .santa-viewer.private.json
+      - name: Verify both origins while checkout remains disabled
+        run: python3 scripts/verify_deployment.py
+      - name: Remove temporary private configuration
+        if: always()
+        run: rm -f .santa-adult.private.json .santa-viewer.private.json

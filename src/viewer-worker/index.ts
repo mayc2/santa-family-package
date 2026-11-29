@@ -1,5 +1,7 @@
 import { tracing } from "cloudflare:workers";
 import { observeRequest } from "../observability/index";
+import { classifyRoute } from "../observability/routes";
+import { staticAsset } from "../static-assets";
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -11,7 +13,7 @@ const headers = {
 };
 
 export default {
-  async fetch(request): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
     const isHealth =
       new URL(request.url).pathname === "/health" &&
       (request.method === "GET" || request.method === "HEAD");
@@ -19,11 +21,14 @@ export default {
     return observeRequest(
       {
         service: "viewer",
-        route: isHealth ? "health" : "not-found",
+        route: classifyRoute(new URL(request.url).pathname),
         method: request.method,
         tracing,
       },
       async () => {
+        if (new URL(request.url).pathname.startsWith("/api/presentation")) return env.PRESENTATION.fetch(request);
+        const asset = await staticAsset(request, env.ASSETS, "viewer");
+        if (asset) return asset;
         const body = isHealth
           ? { status: "ok", service: "viewer" }
           : { error: "not_found" };

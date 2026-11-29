@@ -1,0 +1,54 @@
+name: Check release evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Evidence target (this workflow does not deploy)
+        type: choice
+        options: [staging, production]
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    name: Verify private release evidence
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: ${{ inputs.target }}
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Materialize private evidence without logging it
+        env:
+          SANTA_RELEASE_EVIDENCE: ${{ secrets.SANTA_RELEASE_EVIDENCE }}
+          SANTA_ADULT_CONFIG: ${{ secrets.SANTA_ADULT_CONFIG }}
+          SANTA_VIEWER_CONFIG: ${{ secrets.SANTA_VIEWER_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          for name, filename in (("SANTA_RELEASE_EVIDENCE", "santa-evidence.json"), ("SANTA_ADULT_CONFIG", "santa-adult.json"), ("SANTA_VIEWER_CONFIG", "santa-viewer.json")):
+              path = Path(os.environ["RUNNER_TEMP"]) / filename
+              path.write_text(os.environ.get(name, ""))
+              path.chmod(0o600)
+          PY
+      - name: Validate the exact commit and required evidence
+        env:
+          SANTA_TARGET: ${{ inputs.target }}
+          SANTA_COMMIT: ${{ github.sha }}
+        run: >-
+          python3 scripts/validate_release.py
+          --target "$SANTA_TARGET"
+          --commit "$SANTA_COMMIT"
+          --evidence "$RUNNER_TEMP/santa-evidence.json"
+          --adult-config "$RUNNER_TEMP/santa-adult.json"
+          --viewer-config "$RUNNER_TEMP/santa-viewer.json"
+      - name: Remove temporary evidence
+        if: always()
+        run: rm -f "$RUNNER_TEMP/santa-evidence.json" "$RUNNER_TEMP/santa-adult.json" "$RUNNER_TEMP/santa-viewer.json"

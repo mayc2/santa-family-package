@@ -33,15 +33,31 @@ describe.each(configurations)("$filename foundation isolation", ({ filename, ent
     expect(config.env).toBeUndefined();
   });
 
-  it("has no live storage, provider, scheduler, or cross-Worker bindings", () => {
+  it("permits only the declared local storage boundary", () => {
     const config = readConfiguration(filename);
     const resourceKeys = [
-      "d1_databases", "r2_buckets", "kv_namespaces", "services", "queues", "workflows",
-      "durable_objects", "hyperdrive", "ai", "vectorize", "browser", "triggers",
+      "kv_namespaces", "queues",
+      "durable_objects", "hyperdrive", "ai", "vectorize", "browser",
     ];
 
     for (const key of resourceKeys) expect(config[key], key).toBeUndefined();
-    expect(config.vars ?? {}).toEqual({});
+    if (filename === "wrangler.jsonc") {
+      expect(config.assets).toEqual({ directory: "./dist/adult", binding: "ASSETS", run_worker_first: true });
+      expect(config.triggers).toEqual({ crons: ["* * * * *"] });
+      expect(config.services).toBeUndefined();
+      expect(config.workflows).toEqual([{ name: "santa-family-fulfillment-local", binding: "FULFILLMENT", class_name: "FamilyFulfillment" }]);
+      expect(config.d1_databases).toEqual([{ binding: "ORDER_DB", database_name: "santa-orders-local", database_id: "00000000-0000-0000-0000-000000000001", migrations_dir: "migrations", remote: false }]);
+      expect(config.r2_buckets).toEqual([{ binding: "PACKAGE_ASSETS", bucket_name: "santa-package-assets-local", remote: false }]);
+      expect(config.vars).toEqual({ APP_MODE: "synthetic", ADULT_ORIGIN: "http://localhost:8787", VIEWER_ORIGIN: "http://localhost:8788" });
+    } else {
+      expect(config.assets).toEqual({ directory: "./dist/viewer", binding: "ASSETS", run_worker_first: true });
+      expect(config.triggers).toBeUndefined();
+      expect(config.services).toEqual([{ binding: "PRESENTATION", service: "santa-family-package-adult-local", entrypoint: "PresentationGateway" }]);
+      expect(config.workflows).toBeUndefined();
+      expect(config.d1_databases).toBeUndefined();
+      expect(config.r2_buckets).toBeUndefined();
+      expect(config.vars ?? {}).toEqual({});
+    }
   });
 
   it("enables explicit logs and traces while excluding invocation logs", () => {

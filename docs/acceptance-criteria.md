@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Status: **not executed**. These criteria define required behavior for a future implementation. No criterion is marked passed by the presence of this document, and no running service has been audited or certified.
+Status: **release acceptance not executed**. Local implementation and synthetic checks are recorded in the [implementation evidence map](implementation-status.md). These criteria remain required for the actual release candidate; local coverage does not mark a criterion passed or establish a deployed service audit or certification.
 
 The baseline preserves 35 acceptance scenarios. Every mandatory scenario requires evidence against the release candidate before live sales. Provider tests use approved accounts and synthetic data; development fixtures contain no real children or customer records.
 

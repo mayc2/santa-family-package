@@ -21,7 +21,7 @@ from zipfile import BadZipFile, ZipFile
 
 SKIP_DIRECTORIES = {
     ".git", ".cache", ".venv", "venv", "node_modules", "dist", "build",
-    "coverage", "__pycache__", ".pytest_cache", ".mypy_cache",
+    "coverage", "__pycache__", ".pytest_cache", ".mypy_cache", ".wrangler",
 }
 PRIVATE_DIRECTORIES = {"secrets", "logs", "backups", "exports", ".wrangler", ".terraform"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3", ".log"}
@@ -33,7 +33,11 @@ REFERENCE = re.compile(r"^ {0,3}\[[^]\n]+\]:\s*" + DESTINATION, re.MULTILINE)
 
 
 def project_files(root):
-    """Prefer Git's index so ignored local files cannot mask broken links."""
+    """Validate all tracked files; omit generated runtime state in source exports.
+
+    The Git-index path intentionally ignores SKIP_DIRECTORIES: accidentally
+    committed runtime databases or credentials must still fail validation.
+    """
     try:
         result = subprocess.run(
             ["git", "-C", str(root), "ls-files", "--cached", "-z"],
@@ -60,6 +64,7 @@ def private_path(path):
         return False
     return (
         name in {".env", ".dev.vars", ".netrc", "id_rsa", "id_ed25519"}
+        or (name.startswith(".santa-") and name.endswith(".private.json"))
         or name.startswith((".env.", ".dev.vars."))
         or path.suffix.lower() in PRIVATE_SUFFIXES
         or ".tfstate" in name

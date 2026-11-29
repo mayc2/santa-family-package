@@ -1,6 +1,19 @@
 /** Application-owned telemetry. Provider-generated attributes need a separate inventory. */
 export type ServiceName = "adult-api" | "viewer";
-export type RouteName = "health" | "not-found";
+const ROUTE_TEMPLATES = {
+  health: "/health", "not-found": "unmatched", page: "/page", asset: "/static-asset",
+  config: "/api/config", checkout: "/api/checkout", "checkout-return": "/api/checkout/return",
+  "fixture-payment": "/api/fixtures/checkout/pay", session: "/api/session", "otp-request": "/api/auth/otp/request",
+  "otp-verify": "/api/auth/otp/verify", logout: "/api/auth/logout", account: "/api/account/orders",
+  order: "/api/orders/:id", draft: "/api/orders/:id/draft", submit: "/api/orders/:id/submit",
+  correction: "/api/orders/:id/corrections", share: "/api/orders/:id/sharing", help: "/api/orders/:id/help",
+  download: "/api/orders/:id/assets/:slot/:kind", helper: "/api/helper/claim", "payment-webhook": "/api/webhooks/stripe",
+  "mail-webhook": "/api/webhooks/resend", "viewer-redeem": "/api/presentation/redeem",
+  presentation: "/api/presentation", "viewer-download": "/api/presentation/assets/:slot/:kind",
+  operator: "/api/operator/:action", monitor: "/api/monitor/heartbeat", authority: "/api/orders/:id/authority",
+  rights: "/api/account/rights", preferences: "/api/account/preferences",
+} as const;
+export type RouteName = keyof typeof ROUTE_TEMPLATES;
 type Outcome = "success" | "client_error" | "server_error";
 type AttributeValue = string | number | boolean;
 
@@ -39,7 +52,7 @@ export interface RequestObservation {
 
 const METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
 const SERVICES = new Set<string>(["adult-api", "viewer"]);
-const ROUTES = new Set<string>(["/health", "unmatched"]);
+const ROUTES = new Set<string>(Object.values(ROUTE_TEMPLATES));
 const OUTCOMES = new Set<string>(["success", "client_error", "server_error"]);
 
 /** Closed values prevent a permitted key from carrying user-controlled content. */
@@ -108,7 +121,7 @@ export async function observeRequest(options: RequestObservation, operation: () 
   const now = options.now ?? (() => performance.now());
   const base = safeAttributes({
     "service.name": options.service,
-    "http.route": options.route === "health" ? "/health" : "unmatched",
+    "http.route": Object.hasOwn(ROUTE_TEMPLATES, options.route) ? ROUTE_TEMPLATES[options.route] : "unmatched",
     "http.request.method": METHODS.has(options.method) ? options.method : "OTHER",
   });
   let execution: Promise<Response> | undefined;

@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Foundation checks
+    name: Application checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -27,6 +28,8 @@ jobs:
           persist-credentials: false
       - name: Validate documentation and artifacts
         run: python3 scripts/validate_project.py
+      - name: Test deployment and release gates
+        run: python3 -m unittest discover -s tests/release
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -36,10 +39,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify generated types are current
-        run: npm run types:check
+        run: npm run build:ui && npm run types:check
       - name: Type-check source and tests
         run: npm run typecheck
       - name: Test domain, telemetry, and Worker boundaries
         run: npm test
       - name: Build both Workers without deployment
         run: npm run build:check
+      - name: Exercise the isolated two-Worker HTTP flow
+        run: python3 scripts/run-local-http-smoke.py

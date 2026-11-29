@@ -13,7 +13,8 @@
     "noImplicitOverride": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "types": ["node", "./worker-configuration.d.ts", "./viewer-configuration.d.ts"]
+    "types": ["node", "@cloudflare/vitest-plugin/types", "./worker-configuration.d.ts", "./viewer-configuration.d.ts"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["src/ui/**/*.ts", "tests/ui/**/*.test.ts"]
 }

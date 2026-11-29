@@ -1,5 +1,5 @@
 import { exports } from "cloudflare:workers";
-import { describe, expect, inject, it } from "vitest";
+import { beforeAll, describe, expect, inject, it } from "vitest";
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -20,7 +20,12 @@ function expectPrivateResponse(response: Response): void {
   expect(response.headers.has("access-control-allow-credentials")).toBe(false);
 }
 
-describe("Worker foundation boundary", () => {
+describe("Worker public boundary", () => {
+  beforeAll(async () => {
+    // The test binding lazily compiles/loads the complete application on first
+    // dispatch. Keep that one-time test harness startup out of request budgets.
+    expect((await exports.default.fetch("https://fixture.invalid/health")).status).toBe(200);
+  }, 20_000);
   it("serves health from the configured Worker without creating a session", async () => {
     const response = await exports.default.fetch("https://fixture.invalid/health");
 
@@ -77,7 +82,7 @@ describe("Worker foundation boundary", () => {
     ["POST", "/presentation/redeem"],
     ["GET", "/presentation/assets/synthetic-file"],
     ["GET", "/orders/synthetic-order"],
-  ])("keeps the future %s %s route unavailable", async (method, path) => {
+  ])("keeps the unprefixed %s %s route unavailable", async (method, path) => {
     const response = await exports.default.fetch(`https://fixture.invalid${path}`, { method });
 
     expect(response.status).toBe(404);

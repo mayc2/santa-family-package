@@ -1,77 +1,81 @@
 # Development and verification
 
-The repository contains a local foundation for the adult API and isolated viewer Worker. The only implemented HTTP route is `GET /health`, with equivalent body-free `HEAD` behavior. Other paths and methods return a generic `404`. The runtime contracts in [Workflows](workflows.md) describe later implementation milestones.
+## Runtime and local setup
 
-## Toolchain
+The lockfile and `.nvmrc` pin the supported Node.js toolchain. The adult Worker owns D1, private R2, a native fulfillment Workflow and a scheduled supervisor. The viewer Worker receives only a named `PresentationGateway` service binding. Each serves its own self-hosted HTML, CSS and bundled TypeScript. The small interface uses browser APIs directly; a React runtime is unnecessary for the current single-offer flow.
 
-Use the exact Node.js version in [`.nvmrc`](../.nvmrc) and the npm version declared in [`package.json`](../package.json). Direct development dependencies are pinned; [`package-lock.json`](../package-lock.json) records the full installation. A Python 3 interpreter runs the dependency-free documentation validator.
-
-Install dependencies with:
-
-```sh
+```bash
 npm ci --no-audit --no-fund
+npm run build:ui
+npm run db:migrate:local
+npm run dev
 ```
 
-Dependency installation needs access to the package registry. Runtime fixtures use synthetic requests and reject outbound application HTTP calls. They do not require provider credentials, a Cloudflare account, or purchased domains.
+Start `npm run dev:viewer` in another terminal. The configured origins are `http://localhost:8787` and `http://localhost:8788`. Synthetic mode accepts only loopback or reserved invalid origins and cannot configure a real payment, generation or email provider. Its public fixture keys are explicitly refused in deployed modes. All migrations are required before local use.
 
-## Local commands
+Fixture checkout demonstrates a new-order grant without a real card. The default synthetic email transport does not expose OTPs. Automated identity tests inject a capture transport entirely inside the test process. Production data must never be used to improve a fixture or screenshot.
 
-| Command | Purpose |
+The reusable smoke test builds and starts both Workers with fresh temporary D1/R2 state:
+
+```bash
+python3 scripts/run-local-http-smoke.py
+```
+
+`scripts/smoke-local-http.py` instead exercises two already-running synthetic Workers. It refuses remote origins and verifies actual HTTP responses, private files, native Workflow completion and viewer revocation. The sanitized [recorded local run](../artifacts/verification/local-http-flow.json) contains 76 assertions. That run required an environment-only loopback workaround for restricted OS interface enumeration; the committed orchestrator has no such workaround. Graphical browser acquisition was unavailable, so this evidence does not claim visual, mobile, screen-reader or browser-storage success.
+
+## Validation commands
+
+```bash
+npm run build:ui
+npm run types:check
+npm run typecheck
+npm test
+npm run build:check
+python3 -m unittest discover -s tests/release
+python3 scripts/validate_project.py
+```
+
+The UI has a separate DOM TypeScript configuration. Server code uses generated native Worker types. `types:check` rejects stale generated interfaces; `build:check` bundles both Workers without deploying. The Python validator checks tracked files in a checkout, or source files in an export. Runtime state is omitted only in export mode; accidentally tracked credential or runtime files still fail. Markdown links and Office ZIP/XML integrity are checked. Rendering, recalculation, legal review and a complete secret scan remain separate concerns.
+
+## Test layers
+
+| Layer | What it establishes |
 | --- | --- |
-| `npm run dev` | Start the adult API locally on port 8787 |
-| `npm run dev:viewer` | Start the viewer locally on port 8788 |
-| `npm run types` | Regenerate both Worker environment declarations and runtime types from the pinned Wrangler configuration |
-| `npm run types:check` | Fail if the committed generated types no longer match either Worker configuration |
-| `npm run typecheck` | Type-check application source, tests, and test configuration |
-| `npm test` | Run the domain, telemetry, configuration, and real Workers-runtime tests |
-| `npm run test:watch` | Run the same test projects interactively |
-| `npm run build:check` | Bundle both Workers through Wrangler's dry-run command without deploying |
-| `python3 scripts/validate_project.py` | Check local documentation links, Office packages, and excluded operational-file paths |
+| Domain and configuration | Closed schemas, deadline classification, deployment modes, isolated bindings and policy gates |
+| Native D1 | Guarded transitions, payment replay, immutable revisions, cost/concurrency limits, claims, credits, refunds, deletion and restoration fences |
+| Identity and API | Single-use OTP, shared rate budgets, scoped grants, CSRF/origin checks, encrypted contacts, authority before child input and authenticated rights requests |
+| Provider contracts | Real adapter serialization, signature validation, finite timeouts, exact historical offer checks, and known/unknown outcomes using injected responses |
+| Rendering and storage | Real PDFs with embedded glyphs, bounded MP3 validation, immutable object records, checksums and complete manifests |
+| Native Workflow | Maximum-family production, reference-only durable step results, replay without repeated paid generation, terminal rejection and deadline enforcement |
+| Operations | Independent deadlines, external-credit hints, bounded reconciliation/restarts, duplicate financial effects, notification states, deletion races, report and cost-journal consistency |
+| Delivery verification | Proactive/requested race, probe cooldown, immutable repair, unaffordable repair refund, uncertain storage and exclusion of normal expiry/erasure |
+| HTTP smoke | Real two-origin API/file flow, scope isolation, headers, byte ranges, template preview behavior and revocation |
+| Release and monitoring | Exact-commit evidence checks, missing/stale/failed evidence, bounded independent health probes and credential isolation |
 
-The local health responses are `{"status":"ok","service":"adult-api"}` and `{"status":"ok","service":"viewer"}`. Neither route creates a session, accepts a purchase, or fulfills a package. All current responses prohibit caching and cross-origin credential access, suppress referrer disclosure, and contain no reflected request content.
+Runtime setup rejects unintended global `fetch` calls, including failures swallowed by application code. Named local service bindings and explicitly injected provider fixtures are tested separately. This is an application test boundary, not a sandbox claim about arbitrary future socket or binding additions. Native Workflow tests use the supported [Cloudflare test APIs](https://developers.cloudflare.com/workers/testing/vitest-integration/test-apis/).
 
-Generated type files are committed. After changing a binding, compatibility setting, or Wrangler version, regenerate them and include the resulting changes with the source update. Build output and local provider state remain ignored.
+New durable effects require meaningful failure/replay tests. New sensitive fields require synthetic sentinel checks at their authorization, logging and provider boundaries. Actual staging tests must inspect the external account behavior that fixtures cannot establish. The [acceptance map](implementation-status.md) identifies those remaining requirements.
 
-## Test boundaries
+## Continuous integration and deployment
 
-| Project | Evidence provided |
-| --- | --- |
-| `adult-runtime` | Runs the configured adult entrypoint inside the Workers test runtime; checks health, HEAD, generic errors, response headers, and unavailable application routes |
-| `viewer-runtime` | Runs the separately configured viewer entrypoint through the same contract checks and verifies its own service identity |
-| `unit` | Exercises deterministic domain decisions, captured telemetry helpers, and configuration isolation |
+[Validation](../.github/workflows/validate.yml) runs on pull requests, `main` pushes, manual dispatch and reusable workflow calls. It installs locked dependencies, validates documentation and release gates, checks types, executes tests, dry-builds both Workers and runs the isolated two-Worker HTTP smoke. Action versions are pinned to full commit SHAs, checkout credentials are not persisted, permissions are read-only and execution is time-bounded.
 
-The runtime setup replaces global `fetch` with a rejecting fixture and fails a test if an outbound call is attempted, including a call whose error is caught by application code. Requests through `exports.default.fetch()` dispatch directly to the local Worker. This boundary does not claim to sandbox future socket APIs or service bindings; adding either requires explicit local fixtures and corresponding isolation tests. See Cloudflare's [test APIs](https://developers.cloudflare.com/workers/testing/vitest-integration/test-apis/) and [testing configuration](https://developers.cloudflare.com/workers/testing/vitest-integration/configuration/).
+This job has no live provider credentials and performs no cloud deployment. Required-check enforcement is a repository setting; a workflow file alone does not prevent a direct push or merge. Dependency proposals pass through the same checks. Node type major upgrades are held for explicit runtime review.
 
-Configuration checks keep adult and viewer identities separate, disable public Worker and preview URLs, and reject live routes, account identifiers, resource bindings, scheduled triggers, and environment overrides at this foundation stage. The configuration files use the JSON subset of JSONC so the boundary tests can parse them without another dependency. Introducing a required binding is a deliberate milestone change with reviewed synthetic fixtures and an updated test boundary.
+[Deployment](../.github/workflows/deploy.yml) is separately dispatched from `main`, requires successful validation and private evidence for the exact commit, and targets a named GitHub environment. Actual protection rules, secrets, account/resource isolation and provider settings must exist and be verified before dispatch. See [Deployment and monitoring](deployment.md).
 
-The documentation validator checks tracked files in a checkout and files in an exported source directory. It validates inline/reference Markdown destinations and ordinary heading/custom anchors, XML and ZIP integrity for `.docx`/`.xlsx`, cached spreadsheet error cells, and excluded credential/operational file paths. It does not fetch external links, recalculate spreadsheet formulas, certify document rendering, or replace a secret/content review.
+## Observability
 
-## Continuous integration
+Application spans use the native Workers API. Closed event schemas permit known service/route templates, method, response status, bounded duration, outcome/error codes, stage and approved opaque correlation hashes. They do not accept request objects, raw URLs or identifiers, child content, email, payment details, headers, tokens or raw exception messages. Tracer/export failures cannot repeat a business operation or turn success into failure.
 
-The [validation workflow](../.github/workflows/validate.yml) runs on pull requests, pushes to `main`, and manual dispatch. A read-only job validates documentation, installs the lockfile, checks generated Worker types, type-checks, runs tests, and dry-builds both entrypoints. Actions are pinned to full commit SHAs; checkout credentials are not persisted. Superseded runs are cancelled and each job has a bounded timeout.
+The application instruments requests, fulfillment stages, dispatch, delivery verification and scheduled operations. Workflow step inputs/results contain references and bounded counts. Child text and generated content stay in private D1/R2 records. Sampled diagnostics never authorize a payment, readiness transition or refund; durable records provide those facts.
 
-The workflow contains no deployment step, production credentials, cloud-resource provisioning, provider generation, payment operation, or outbound mail. Dependency downloads and local toolchain execution are separate from application fixture calls. Successful CI verifies the implemented foundation; it does not mark the unimplemented [acceptance criteria](acceptance-criteria.md) as passed.
+Public inbound baggage and tracestate are not copied. The propagation helper creates only a W3C `traceparent` for exact approved HTTPS destinations from server-created context. Native platform propagation has [documented limitations](https://developers.cloudflare.com/workers/observability/traces/known-limitations/); full cross-provider trace continuity is not asserted.
 
-### Feature completion rule
+Local native logs/traces sample at 10%, disable invocation logs and enable query-string redaction. [Native OpenTelemetry export](https://developers.cloudflare.com/workers/observability/opentelemetry-export/) supports logs/traces; no destination has been configured by this implementation. Exact metrics, cash and outstanding obligations come from ledger-backed reports.
 
-Each implementation task includes tests for its material success, failure, authorization, and retry boundaries before it is complete. A new durable side effect requires a crash/replay test. A new sensitive field requires a synthetic-sentinel check at its logging and provider boundaries. A new external integration requires a deterministic fixture before approved-account contract tests are enabled. A new browser flow adds accessibility and cross-family access checks appropriate to that flow.
+Cloudflare-created spans and subrequest metadata are outside the application's own allowlist. A deployed synthetic capture review must inspect URLs, object keys, Workflow state, provider metadata, retention and account access before processing real family information or exporting telemetry. Local wrapper tests cannot prove universal platform redaction. The [independent monitor](../scripts/monitor.py) checks fresh completed maintenance without relying on sampled traces.
 
-The [pull-request template](../.github/pull_request_template.md) records the relevant acceptance IDs, evidence, telemetry changes, and remaining limitations. Required-check enforcement is a repository settings control; the workflow file by itself does not prevent a direct push or merge. Staging deployment and protected production release are separate backlog work.
+## Evidence boundaries
 
-Dependency update configuration opens monthly grouped update proposals for development packages and GitHub Actions. The same validation runs on those proposals; major version changes remain separately reviewable.
-
-## Observability boundary
-
-Application telemetry uses the native Workers tracing interface and bounded event fields. Unit tests capture the application's tracer and log sink, exercise exception behavior and synthetic secret sentinels, and verify the application's field restrictions. Native logs and traces are explicitly configured with sampling; invocation logs are disabled and the query-string redaction setting is enabled.
-
-The request helper creates one fixed-name span and one structured completion event. Its allowlist accepts known service names, route patterns, HTTP methods, response status, bounded duration, and closed outcome/error codes. It does not accept a request object, body, URL, email, name, order identifier, arbitrary attribute, or raw exception. Valid native trace/span IDs can correlate the event to its trace. A failing tracer or log sink cannot repeat the operation or change a successful response.
-
-The propagation helper creates only a W3C `traceparent` header for an exact approved HTTPS origin, using server-created span context. It does not copy incoming public headers, baggage, or tracestate, and makes no network request. Cross-service propagation is not yet exercised by an actual provider or fulfillment workflow. Native tracing currently has [propagation limitations](https://developers.cloudflare.com/workers/observability/traces/known-limitations/); no end-to-end trace continuity is assumed.
-
-The synthetic configurations sample logs and traces at 10%. This is a configurable diagnostic setting, not a financial count or a guarantee that an error will have a trace. Payment, readiness, refund obligations, and exact reporting totals come from durable application records. The [timing classifier](../src/domain/delivery-window.ts) intentionally has no telemetry dependency. Native [OpenTelemetry export](https://developers.cloudflare.com/workers/observability/opentelemetry-export/) supports logs and traces; it does not export Worker infrastructure or custom metrics. No export destination or hosted monitoring account is configured in this foundation.
-
-Cloudflare-created root spans and automatic subrequest spans can include metadata such as URLs, object keys, and provider attributes. They are outside the application's own field allowlist. Before processing real family information or enabling an export destination, a deployed synthetic capture review must inspect the full logs/spans, establish retention and access settings, and prevent sensitive fields from reaching an unapproved destination. Local wrapper tests are not evidence that every platform-generated field is redacted. See the [privacy and security requirements](privacy-and-security.md) and Cloudflare's [Workers traces documentation](https://developers.cloudflare.com/workers/observability/traces/).
-
-## Next implementation work
-
-The [backlog](backlog.md) orders the remaining work. The first end-to-end product slice needs durable orders and revisions, local payment and generation adapters, complete artifact manifests, independent deadline verification, and reconciled synthetic refunds. Paid providers, deployment settings, and production traffic remain behind their measured provider, privacy, operational, and release gates.
+The implementation and local tests are reviewable source evidence. They do not establish provider quality, live processing terms, actual mailbox/OTP delivery, merchant economics, measured peak capacity, legal compliance or a successful restore from a real backup. Browser/accessibility QA remains unexecuted because the environment lacked an available browser. Failures and blocked checks remain explicit in the [status map](implementation-status.md); they cannot be relabeled as release passes.
